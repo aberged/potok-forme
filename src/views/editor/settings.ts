@@ -8,6 +8,7 @@ import { fromLocalInput, localInput } from '../../model/format';
 import { editSettings } from '../../store/editor';
 import { state } from '../../store/state';
 import { notice, rolePicker, select, toggle, ui, underlined } from '../common';
+import { processGroup } from './process';
 
 function group(title: string, body: unknown, id: string) {
   return html`<section class="pf-card pf-settings-card" id=${id}>
@@ -123,6 +124,7 @@ export function settingsTab() {
         ${files && fileStatus?.private === 'exposed' ? notice(t('filesExposed'), 'warning') : nothing}`,
       'settings-responses',
     )}
+    ${processGroup()}
     ${group(
       t('settingsPresentation'),
       html`${row(t('progressBar'), toggle(settings.progressBar, t('progressBar'), (on) => editSettings((s) => (s.progressBar = on))))}

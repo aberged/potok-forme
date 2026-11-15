@@ -18,6 +18,7 @@ import {
 import { FIRST_SECTION, sections, type Question } from '../model/form';
 import type { Key, Translate } from '../i18n';
 import type { PotokCollectionValue } from '../potok';
+import { loadProcesses } from './processes';
 import { emptyFill, state, toast, update } from './state';
 
 const DRAFT_DELAY_MS = 400;
@@ -321,5 +322,8 @@ export async function loadMine() {
   if (!state.reply?.viewer.signed_in) return;
 
   const reply = await window.potok.listValues({ collection: COLLECTION, mine: true, orderDir: 'desc', limit: 20 });
-  if (reply.ok) update((s) => (s.mine = reply.values));
+  if (reply.ok) {
+    update((s) => (s.mine = reply.values));
+    void loadProcesses(reply.values.map((row) => row.id));
+  }
 }

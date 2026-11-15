@@ -30,6 +30,8 @@ import { icon } from '../icons';
 import { fileChip } from './files';
 import { pager } from './pager';
 import { questionView, summaryView } from './summary';
+import { processCard, processPill } from './process';
+import { runsProcess } from '../../store/processes';
 
 function respondent(row: PotokCollectionValue) {
   return row.creator_username ?? (row.anonymous ? ui.t('anonymousRespondent') : '—');
@@ -212,6 +214,7 @@ function individualView() {
               ? html`<span class="pf-score-pill">${row.managed.score} / ${row.managed.max ?? 0}</span>`
               : nothing}
           </div>
+          ${processCard(row)}
           ${questions(state.form).map((question) => answerBlock(question, row))}
         </section>`
       : nothing}`;
@@ -232,6 +235,7 @@ function tableView() {
             <th scope="col">${t('time')}</th>
             ${anonymous ? nothing : html`<th scope="col">${t('respondent')}</th>`}
             ${quiz ? html`<th scope="col">${t('score')}</th>` : nothing}
+            ${runsProcess() ? html`<th scope="col">${t('statusColumn')}</th>` : nothing}
             ${all.map((question) => html`<th scope="col" title=${plainText(question.title)}>${plainText(question.title) || t('untitledQuestion')}</th>`)}
           </tr>
         </thead>
@@ -248,6 +252,7 @@ function tableView() {
               <td class="pf-nowrap">${moment(row.inserted_at, ui.lang)}</td>
               ${anonymous ? nothing : html`<td>${respondent(row)}</td>`}
               ${quiz ? html`<td class="pf-nowrap">${typeof row.managed?.score === 'number' ? `${row.managed.score} / ${row.managed.max ?? 0}` : '—'}</td>` : nothing}
+              ${runsProcess() ? html`<td class="pf-nowrap">${processPill(row.id)}</td>` : nothing}
               ${all.map((question) => {
                 const text =
                   question.kind === 'file'

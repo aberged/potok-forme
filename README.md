@@ -38,6 +38,7 @@ U dev režimu:
 - **Uređivač**: 12 tipova pitanja, opcije sa slikama i „Drugo“, mešanje, provera odgovora, sekcije i prelaz na sekciju po odgovoru, naslovi, slike i video, prevlačenje, opoziv i ponavljanje, automatsko čuvanje sa revizijom i konfliktom, slika zaglavlja i objava. **Popuni** pokazuje uredniku formu kakvu vide ispitanici: odgovor se šalje kao svaki drugi kad ga pravila puštaju, a inače je to pregled, uz razlog.
 - **Popunjavanje**: sekcija po sekcija, traka napretka, obavezna pitanja i provere, nacrt na uređaju, fajlovi, potvrda, još jedan odgovor, izmena odgovora, rezultat kviza.
 - **Odgovori**: rezime sa grafikonima, pregled po pitanju i ko je šta izabrao, pojedinačni odgovori sa ručnim ocenjivanjem, tabela sa stranicama, CSV, brisanje, prijem odgovora i poruka kad je zatvoren, obaveštenja za mene, objava ocena.
+- **Proces za svaki odgovor** (podešavanja, „Kad stigne odgovor”): najava u razgovoru, podgrupa za odgovor, odluka jedne uloge sa pushem i podsetnikom, poruka posle odluke. Forma iz koraka sastavlja graf koji Potok vodi, a ko ima ulogu odlučuje u pojedinačnom pregledu; tabela ima kolonu „Stanje”, a autor posle slanja vidi stanje svog odgovora.
 
 ## Izgled
 
@@ -56,12 +57,13 @@ Stranica Potoka upisuje jezik u `<html lang>` okvira: `sr`, `sr-Cyrl` ili `en`. 
 | [src/model/answers.ts](src/model/answers.ts) | odgovori: provere, grananje, zapis, tekst za tabelu |
 | [src/model/rich.ts](src/model/rich.ts) | **podebljano**, *kurziv*, __podvučeno__, linkovi i liste, kao tokeni, nikad HTML |
 | [src/model/csv.ts](src/model/csv.ts) | CSV sa zaštitom od formula |
+| [src/model/process.ts](src/model/process.ts) | proces za svaki odgovor: graf iz koraka, uvek istim redom i sa stalnim id-jevima elemenata |
 | [src/store/](src/store) | stanje, uređivanje, popunjavanje, odgovori, pokretanje |
 | [src/views/](src/views) | lit-html prikaz; grafikoni u `views/charts.ts` |
-| [src/model/model.test.ts](src/model/model.test.ts) | vitest testovi |
+| [src/model/model.test.ts](src/model/model.test.ts), [src/model/process.test.ts](src/model/process.test.ts) | vitest testovi |
 | [src/dev-tools.ts](src/dev-tools.ts), [src/dev-theme.css](src/dev-theme.css) | samo za dev |
 | [scripts/icons.py](scripts/icons.py) | piše `src/views/icons.ts` iz Heroicons-a u potok-ide |
-| [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona, bez izmena |
+| [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona; tipovi i mock procesa (`listProcesses`, `completeTask`, `retryProcess`, `cancelProcess`) dodati su ovde i treba ih preneti u šablon |
 
 ## Licenca
 

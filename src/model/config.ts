@@ -1,10 +1,12 @@
 // The form in the app's config and back. The config is one data value of
 // Potok's: `form` is what every viewer reads, `rules` is what Potok holds to
-// (who fills in, who reads every response, files, the quiz), and `secret`
-// keeps the right answers, which only the form's editors read.
+// (who fills in, who reads every response, files, the quiz, the process that
+// runs for each response), and `secret` keeps the right answers, which only
+// the form's editors read.
 
 import type { PotokConfigData, PotokRule, PotokScoreCheck } from '../potok';
 import { normalizeForm, normalizeKey, questions, type AnswerKey, type Form, type Question } from './form';
+import { processRule } from './process';
 
 export const COLLECTION = 'responses';
 export const ANSWERS_AT = 'a';
@@ -99,6 +101,8 @@ export function responsesRule(form: Form): PotokRule {
           show: { missed: quiz.showMissed, correct: quiz.showCorrect, points: quiz.showPoints },
         }
       : null,
+    // Potok runs it for every new response; null stops it.
+    process: processRule(form),
   };
 }
 

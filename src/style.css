@@ -2869,3 +2869,81 @@ textarea.pf-answer-field {
     background: #fff;
   }
 }
+
+/* The process of responses, in the settings: a text and the answers it may take. */
+.pf-process-step {
+  gap: 0.5rem;
+}
+
+.pf-process-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.pf-process-insert {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.pf-process-outcomes .pf-row-wrap {
+  align-items: center;
+}
+
+/* The process of a response: its status, the decision, who decided what. */
+.pf-process-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.pf-process-waiting {
+  background: color-mix(in oklab, var(--color-warning) 20%, transparent);
+  color: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-content));
+}
+
+.pf-process-failed {
+  background: color-mix(in oklab, var(--color-error) 14%, transparent);
+  color: var(--color-error);
+}
+
+.pf-process-cancelled {
+  background: color-mix(in oklab, currentColor 8%, transparent);
+  color: inherit;
+  opacity: 0.7;
+}
+
+.pf-process-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+}
+
+.pf-process-decide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pf-process-log ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.pf-process-sent {
+  font-weight: 600;
+}
+

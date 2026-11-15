@@ -11,6 +11,7 @@ import { dateAnswer, moment } from '../model/format';
 import type { PotokCollectionValue, PotokError } from '../potok';
 import type { Translate } from '../i18n';
 import { editSettings, flushSave } from './editor';
+import { loadProcesses } from './processes';
 import { emptyResponses, state, toast, update, type ResponsesView } from './state';
 
 const LATEST = 50;
@@ -88,6 +89,7 @@ export async function loadTable(offset = state.responses.table.offset, size = st
     }
   });
   if (!reply.ok) failed(reply);
+  else void loadProcesses(reply.values.map((row) => row.id));
 }
 
 export async function loadIndividual(index = state.responses.index) {
@@ -104,6 +106,7 @@ export async function loadIndividual(index = state.responses.index) {
     }
   });
   if (!reply.ok) failed(reply);
+  else void loadProcesses(reply.values.map((row) => row.id));
 }
 
 export async function loadQuestionPage(offset = 0) {

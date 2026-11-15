@@ -19,6 +19,7 @@ import {
   type Theme,
 } from '../model/form';
 import { newId } from '../model/ids';
+import { field, processName, textQuestions } from '../model/process';
 import { startFilling } from './fill';
 import { state, toast, update, type EditorTab, type State } from './state';
 import type { Translate } from '../i18n';
@@ -152,6 +153,8 @@ export async function flushSave(): Promise<void> {
           s.savedJson = json;
           s.save = JSON.stringify(s.form) === json ? 'saved' : 'dirty';
           if (s.reply) s.reply = { ...s.reply, config: reply.config };
+          s.processWarnings = reply.process_warnings ?? {};
+          s.processError = null;
         });
         if (state.save === 'dirty') scheduleSave();
         else forgetUnsaved();
@@ -161,6 +164,13 @@ export async function flushSave(): Promise<void> {
           s.save = 'conflict';
           s.conflict = current ?? { revision: 0, data: null };
         });
+      } else if (reply.error === 'invalid_process') {
+        // The settings say where; nothing is saved until the process holds.
+        update((s) => {
+          s.save = 'error';
+          s.processError = { path: reply.path ?? '', reason: reply.reason ?? '' };
+        });
+        toast(t('processNotSaved'));
       } else {
         update((s) => (s.save = 'error'));
         if (reply.error === 'rate_limited' || reply.error === 'disconnected') scheduleSave(RETRY_MS);
@@ -356,6 +366,31 @@ export function addLine(id: string, which: 'rows' | 'columns') {
 
 export function editSettings(change: (settings: Settings) => void, coalesce: string | null = null) {
   edit((form) => change(form.settings), coalesce);
+}
+
+/**
+ * Switches the responses' process on or off. Switched on, its steps get
+ * words in the editor's language where they have none yet, and the answer of
+ * the first text question where it reads well.
+ */
+export function setProcessEnabled(on: boolean) {
+  editSettings((settings) => {
+    const process = settings.process;
+    process.enabled = on;
+    if (!on) return;
+
+    const first = textQuestions(state.form)[0];
+    if (!process.announce.text) {
+      process.announce.text = first ? `${t('processAnnounceText')} ${field(first.id)}` : t('processAnnounceText');
+    }
+    if (!process.subgroup.name) process.subgroup.name = first ? field(first.id) : processName(state.form);
+    if (process.decision.outcomes.length < 2) process.decision.outcomes = [t('outcomeApprove'), t('outcomeReject')];
+    if (!process.decision.notifyText) process.decision.notifyText = t('processNotifyText');
+    if (!process.decision.reminderText) process.decision.reminderText = t('processReminderText');
+    process.after.texts = process.decision.outcomes.map(
+      (outcome, index) => process.after.texts[index] || t('processAfterText', { name: outcome }),
+    );
+  });
 }
 
 export function editTheme(change: (theme: Theme) => void) {

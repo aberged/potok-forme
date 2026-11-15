@@ -7,6 +7,7 @@ import type { Translate } from '../i18n';
 import type { PotokValueChange } from '../potok';
 import { configChanged, flushSave, scheduleSave, setTranslator, takeUnsaved } from './editor';
 import { loadMine, setFillTranslator, startFilling } from './fill';
+import { onProcessMoved, setProcessesTranslator } from './processes';
 import { isOnResponses, loadView, onResponseChange, setResponsesTranslator } from './responses';
 import { state, update } from './state';
 
@@ -16,6 +17,7 @@ export async function boot(t: Translate) {
   setTranslator(t);
   setFillTranslator(t);
   setResponsesTranslator(t);
+  setProcessesTranslator(t);
   update((s) => (s.phase = 'loading'));
 
   let reply;
@@ -68,6 +70,7 @@ export async function boot(t: Translate) {
   update((s) => {
     s.reply = reply;
     s.revision = revision;
+    s.processWarnings = reply.process_warnings ?? {};
     s.form = form;
     s.savedJson = dirty ? '' : JSON.stringify(form);
     s.save = dirty ? 'dirty' : 'saved';
@@ -90,6 +93,11 @@ export async function boot(t: Translate) {
     if (change.event === 'config') {
       if (state.reply?.manage) void configChanged(change.revision);
       else void refreshForRespondent();
+      return;
+    }
+
+    if (change.event === 'process') {
+      onProcessMoved();
       return;
     }
 

@@ -2,7 +2,14 @@
 // page again on the next frame; lit-html touches only what changed, so typing
 // keeps its cursor.
 
-import type { PotokCollectionValue, PotokConfigReply, PotokRole, PotokSummary } from '../potok';
+import type {
+  PotokCollectionValue,
+  PotokConfigReply,
+  PotokProcess,
+  PotokProcessWarning,
+  PotokRole,
+  PotokSummary,
+} from '../potok';
 import { newForm, type Form } from '../model/form';
 import type { Answers, FileRef } from '../model/answers';
 
@@ -109,6 +116,12 @@ export type State = {
   fileUrls: Record<number, { url: string; at: number } | 'denied'>;
   /** Files of the form being uploaded by an editor (pictures). */
   pictureUpload: Upload | null;
+  /** For editors: what the responses' process lacks (`process_warnings`). */
+  processWarnings: Record<string, PotokProcessWarning>;
+  /** The last save Potok refused for the process, and where. */
+  processError: { path: string; reason: string } | null;
+  /** The instances of the responses' process the viewer may see, by response. */
+  processes: Record<number, PotokProcess>;
 };
 
 export function emptyPage(size = 25): Page {
@@ -179,6 +192,9 @@ export const state: State = {
   mine: [],
   fileUrls: {},
   pictureUpload: null,
+  processWarnings: {},
+  processError: null,
+  processes: {},
 };
 
 let draw: () => void = () => {};

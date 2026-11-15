@@ -128,6 +128,36 @@ export type Quiz = {
   defaultPoints: number;
 };
 
+/**
+ * What happens to each response, as Potok's process engine runs it: four
+ * steps, each on or off, always in this order (`model/process.ts` makes the
+ * graph). Texts may hold answers as `{{a.<question id>}}`.
+ */
+export type ProcessSettings = {
+  enabled: boolean;
+  /** A message in the form's chat. */
+  announce: { on: boolean; text: string };
+  /** A sub-group for each response. */
+  subgroup: { on: boolean; name: string };
+  /** People of one role decide, until an optional deadline. */
+  decision: {
+    on: boolean;
+    role: string | null;
+    outcomes: string[];
+    /** A push to the role when a response waits for them. */
+    notify: boolean;
+    notifyText: string;
+    /** Days until the role is reminded, and again after each reminder. */
+    deadlineDays: number | null;
+    reminderText: string;
+  };
+  /** A message after the decision, one text per outcome. */
+  after: { on: boolean; texts: string[] };
+};
+
+export const MAX_OUTCOMES = 4;
+export const MAX_DEADLINE_DAYS = 30;
+
 export type Settings = {
   published: boolean;
   open: boolean;
@@ -148,6 +178,7 @@ export type Settings = {
   anotherLink: boolean;
   requiredDefault: boolean;
   quiz: Quiz;
+  process: ProcessSettings;
 };
 
 export type Form = {
@@ -168,6 +199,24 @@ export const OTHER = '__other';
 export const MAX_ITEMS = 300;
 export const MAX_OPTIONS = 200;
 export const MAX_TEXT = 4_000;
+
+export function defaultProcess(): ProcessSettings {
+  return {
+    enabled: false,
+    announce: { on: true, text: '' },
+    subgroup: { on: true, name: '' },
+    decision: {
+      on: true,
+      role: null,
+      outcomes: [],
+      notify: true,
+      notifyText: '',
+      deadlineDays: 7,
+      reminderText: '',
+    },
+    after: { on: true, texts: [] },
+  };
+}
 
 export function defaultSettings(): Settings {
   return {
@@ -196,6 +245,7 @@ export function defaultSettings(): Settings {
       showPoints: true,
       defaultPoints: 0,
     },
+    process: defaultProcess(),
   };
 }
 
@@ -477,6 +527,39 @@ function normalizeSettings(value: unknown): Settings {
       showCorrect: bool(quiz.showCorrect, true),
       showPoints: bool(quiz.showPoints, true),
       defaultPoints: int(quiz.defaultPoints, 0, 0, 1_000),
+    },
+    process: normalizeProcess(source.process),
+  };
+}
+
+function normalizeProcess(value: unknown): ProcessSettings {
+  const source = record(value);
+  const base = defaultProcess();
+  const announce = record(source.announce);
+  const subgroup = record(source.subgroup);
+  const decision = record(source.decision);
+  const after = record(source.after);
+  const outcomes = [
+    ...new Set(list(decision.outcomes).map((entry) => text(entry, '', 40).trim()).filter((entry) => entry !== '')),
+  ].slice(0, MAX_OUTCOMES);
+  const days = decision.deadlineDays;
+
+  return {
+    enabled: bool(source.enabled, false),
+    announce: { on: bool(announce.on, true), text: text(announce.text, '', 1_000) },
+    subgroup: { on: bool(subgroup.on, true), name: text(subgroup.name, '', 120) },
+    decision: {
+      on: bool(decision.on, true),
+      role: typeof decision.role === 'string' && decision.role !== '' ? decision.role.slice(0, 64) : null,
+      outcomes,
+      notify: bool(decision.notify, true),
+      notifyText: text(decision.notifyText, '', 240),
+      deadlineDays: days === null ? null : int(days, base.decision.deadlineDays ?? 7, 1, MAX_DEADLINE_DAYS),
+      reminderText: text(decision.reminderText, '', 240),
+    },
+    after: {
+      on: bool(after.on, true),
+      texts: list(after.texts).slice(0, MAX_OUTCOMES).map((entry) => text(entry, '', 1_000)),
     },
   };
 }

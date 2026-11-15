@@ -17,6 +17,7 @@ import { headerPicture } from '../editor/editor';
 import { pictureView, videoCard } from '../editor/pictures';
 import { answerInput } from './inputs';
 import { dateText } from '../../store/responses';
+import { sentStatus } from '../responses/process';
 
 function caps(): PotokCaps | null {
   return state.reply?.caps[COLLECTION] ?? null;
@@ -172,6 +173,7 @@ function confirmationCard(c: PotokCaps | null) {
     <span class="pf-sent-mark" aria-hidden="true">${icon(previewed ? 'eye' : 'check', 'size-6')}</span>
     <h1 class="pf-form-title">${state.form.title || t('untitledForm')}</h1>
     <p>${settings.confirmation || t('confirmationDefault')}</p>
+    ${previewed ? nothing : sentStatus(sent?.id)}
     ${previewed ? html`<p class="pf-muted pf-small">${t('previewNote')}</p>` : nothing}
     <div class="pf-after-links">
       ${previewed ? button(t('startOver'), () => startFilling(), { kind: 'secondary', icon: 'undo', id: 'start-over' }) : nothing}
