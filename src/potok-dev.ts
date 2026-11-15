@@ -39,6 +39,7 @@ import type {
   PotokRole,
   PotokRule,
   PotokProcess,
+  PotokProcessGraph,
   PotokScoreCheck,
   PotokSubgroup,
   PotokSubgroupListOptions,
@@ -760,6 +761,11 @@ const devProcesses = new Map<number, PotokProcess & { collection: string; role: 
 
 const processRefused: PotokError = { ok: false, error: 'forbidden', message: 'Your roles in this group do not allow that.' };
 
+// Where the mock leaves an instance once there is nothing to wait on: the
+// graph's end, as it runs none of the steps in between.
+const devProcessEnd = (graph: PotokProcessGraph | undefined) =>
+  graph?.nodes.find((node) => node.type === 'endEvent')?.id ?? 'end';
+
 function startDevProcess(collection: string, valueId: number, rule: DevRule) {
   const graph = rule.process?.graph;
   if (!graph) return;
@@ -773,7 +779,7 @@ function startDevProcess(collection: string, valueId: number, rule: DevRule) {
     collection,
     role: task && task.type === 'userTask' ? task.role : null,
     status: task ? 'waiting' : 'done',
-    element: task ? task.id : 'kraj',
+    element: task ? task.id : devProcessEnd(graph),
     wake_at: null,
     error: null,
     groups: {},
@@ -2240,7 +2246,7 @@ function createSdk(server: DevServer): PotokSdk {
       if (!shown.task.can_complete) return processRefused;
 
       instance.status = 'done';
-      instance.element = 'kraj';
+      instance.element = devProcessEnd(rule.process?.graph);
       instance.log = [
         ...instance.log,
         {
