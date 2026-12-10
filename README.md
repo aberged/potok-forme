@@ -1,6 +1,6 @@
 # potok forme
 
-Forma za unos koja radi kao Google Forms, a izgleda kao ostatak Potoka: Potok aplikacija koju donosi šablon **Forma** u meniju „Kreiraj podgrupu“. Napravljena je po šablonu [potok-vite](https://github.com/aberged/potok-vite/tree/align-alt-descriptions): Vite, TypeScript, Tailwind, daisyUI sa prefiksom `d-` i lit-html.
+Forma za unos koja radi kao Google Forms, a izgleda kao ostatak Potoka: Potok aplikacija koju donosi šablon **Forma** u meniju „Kreiraj podgrupu“. Napravljena je po šablonu [potok-vite](https://github.com/aberged/potok-vite): Vite, TypeScript, Tailwind, daisyUI sa prefiksom `d-` i lit-html.
 
 Definicija forme i odgovori su data vrednosti grupe, u kolekcijama sa pravilima (`PotokIde.Social.AppData` u potok-ide):
 
